@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Navigator</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="claude:search" content="Indoor navigation website for a university. Search a room or place, then see the route from the main entrance on a floor plan with step-by-step directions. Works on phone and computer in Uzbek, English and Russian. Also called campus map or room finder.">
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#14213d;--mut:#6b7794;--ac:#2563eb;--ln:#dfe5f1;--room:#eef3ff;--cor:#fff7e0;--rt:#e11d48;--ok:#16a34a;--sel:#c7d9ff;--g1:#bcd3ff;--g2:#e3d4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--tx:#e8edfb;--mut:#93a0c0;--ac:#6ea0ff;--ln:#2a3556;--room:#1f2b4a;--cor:#2b2a1d;--rt:#ff5c82;--ok:#3ddc84;--sel:#33509c;--g1:#1d3f9a66;--g2:#52299a55}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--tx:#e8edfb;--mut:#93a0c0;--ac:#6ea0ff;--ln:#2a3556;--room:#1f2b4a;--cor:#2b2a1d;--rt:#ff5c82;--ok:#3ddc84;--sel:#33509c;--g1:#1d3f9a66;--g2:#52299a55}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 520px at 90% -10%,var(--g1),transparent 65%),radial-gradient(800px 520px at -10% 5%,var(--g2),transparent 65%),radial-gradient(circle at 1px 1px,var(--ln) 1px,transparent 0) 0 0/26px 26px,var(--bg);background-attachment:fixed;min-height:100vh;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;background:linear-gradient(90deg,var(--ac),#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}header p{margin:0;color:var(--mut);font-size:13px}
+.lang{display:flex;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mut);padding:8px 11px;font-weight:600;cursor:pointer;font-size:14px}
+.lang button.on{background:var(--ac);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:340px 1fr}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--ln);border-radius:20px;padding:16px;box-shadow:0 10px 30px -12px rgba(37,60,130,.25)}
+h2{font-size:14px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:16px}
+.list{margin-top:10px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+@media(max-width:860px){.list{max-height:30vh}}
+.item{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:11px 12px;border-radius:12px;cursor:pointer;font-size:15px}
+.item small{color:var(--mut)}.item.on,.item:hover{border-color:var(--ac);background:var(--sel)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-weight:600;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px var(--ac)}
+.map{overflow-x:auto;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.map svg{display:block;width:100%;height:auto;max-height:70vh}
+.rm{fill:var(--room);stroke:var(--mut);stroke-width:2;cursor:pointer}.rm:hover{fill:var(--sel)}.rm.on{fill:var(--sel);stroke:var(--rt);stroke-width:4}
+.cor{fill:var(--cor);stroke:none}.lb{font-size:28px;fill:var(--tx);text-anchor:middle;pointer-events:none;font-weight:600}.mt{font-size:24px;fill:var(--mut);text-anchor:middle}
+.rt{fill:none;stroke:var(--rt);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4 16;animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-20}}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.steps li:last-child{border:0}
+.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.hint{color:var(--mut);margin:12px 2px 0;font-size:14px}.yard{margin:0 0 8px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);overflow:hidden}.yard svg{display:block;width:100%;max-width:520px;margin:auto}.right{display:grid;gap:16px;align-content:start}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes dn{from{opacity:0;transform:translateY(-100%)}}
+@keyframes sl{from{opacity:0;transform:translateX(-14px)}}
+@keyframes fi{from{opacity:0}}
+@keyframes fl{to{transform:translate(4%,3%) rotate(6deg) scale(1.1)}}
+@keyframes pu{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 30% 30%,var(--g2),transparent 40%),radial-gradient(circle at 70% 60%,var(--g1),transparent 40%);animation:fl 18s ease-in-out infinite alternate}
+header{animation:dn .6s cubic-bezier(.2,.8,.2,1) both}
+.card{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+main>.card{animation-delay:.05s}.right .card:nth-child(2){animation-delay:.15s}
+.item{animation:up .3s both;transition:transform .2s,background .2s,border-color .2s}.item:hover{transform:translateX(4px)}
+.steps li{animation:sl .5s cubic-bezier(.2,.8,.2,1) both}
+.steps li:nth-child(2){animation-delay:.12s}.steps li:nth-child(3){animation-delay:.24s}.steps li:nth-child(4){animation-delay:.36s}.steps li:nth-child(5){animation-delay:.48s}
+.rm{transition:fill .2s,stroke .2s}
+.rt{animation:d 1s linear infinite,fi .6s both}
+.pl,.pr{transform-box:fill-box;transform-origin:center;animation:pu 1.6s ease-out infinite}
+.lang button,.tabs button{transition:background .2s,color .2s,transform .15s,box-shadow .2s}.tabs button:active,.lang button:active{transform:scale(.95)}
+.ctl{display:flex;gap:8px;margin-bottom:10px}.ctl button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px 14px;font-weight:600;font-size:15px;cursor:pointer}.ctl #bl{flex:1;background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;border:0}
+.steps li.cur span{font-weight:700}.steps li.cur:before{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 30%,transparent)}.steps li.done{opacity:.45}
+.thm{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);font-size:19px;cursor:pointer;transition:transform .2s}.thm:active{transform:rotate(25deg) scale(.92)}
+html{-webkit-tap-highlight-color:transparent}.item{min-height:48px;align-items:center}.lang button{min-height:40px}.tabs{scroll-margin-top:72px}#hud,#fab{display:none}
+@media(max-width:860px){main{padding:12px 12px 96px;gap:12px}.card{padding:12px;border-radius:18px}.list{max-height:34vh}header{padding:10px 12px}header h1{font-size:17px}
+#fab{display:grid;place-items:center;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;font-size:22px;box-shadow:0 8px 20px -6px var(--ac);z-index:8}
+#hud.on{display:block;position:fixed;left:12px;right:76px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);z-index:8;font-size:15px}#hud b{display:block}
+.ctl button{min-height:48px}.tabs button{min-height:46px}}
+@media(max-width:480px){header p{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1 id="t"></h1><p id="st"></p></div><div style="display:flex;gap:8px;align-items:center"><button id="th" class="thm" aria-label="theme"></button><div class="lang" id="lang"></div></div></header>
+<main>
+<section class="card"><h2 id="pk"></h2><input id="q" type="search" autocomplete="off"><div class="list" id="list"></div></section>
+<div class="right">
+<section class="card"><div class="tabs" id="tabs"></div><div class="map" id="map"></div><p class="hint" id="hint"></p></section>
+<section class="card" id="route" hidden><h2 id="sh"></h2><div class="ctl"><button id="bl"></button><button id="bp" aria-label="back">◀</button><button id="bn" aria-label="next">▶</button></div><p class="hint" id="rem" style="margin:0 0 6px"></p><div class="yard" id="yard" hidden></div><ol class="steps" id="steps"></ol></section>
+</div>
+</main>
+<div id="hud"></div><button id="fab" aria-label="search">🔍</button>
+<script>
+const I={
+en:{t:"Campus Navigator",st:"Find any room in seconds",s:"Search room or place…",pk:"Where do you want to go?",bA:"Building A",bB:"Building B",fl:"1st floor",sh:"Directions",s1:"Enter {b} through the main entrance.",s2:"Walk straight ahead into the central area.",s3:"Turn {t} and follow the corridor.",s4:"{n} is door #{k} {s}.",tL:"left",tR:"right",sL:"on your left",sR:"on your right",none:"Nothing found",start:"Start live guidance",stop:"Stop",lh:"Stand at the main entrance and tap Start. Use ◀ ▶ to correct your position if GPS is weak indoors.",den:"Location access was denied.",left:"left",y1:"Start at the main entrance of Building B and head out into the yard.",y2:"Cross the yard (about {m} m) to Building A.",ea:"Building A entrance",sch:"Schematic, not to scale",yd:"Outdoor walk",room:"Room {id}",hall:"Assembly hall",read:"Reading room",office:"Office",stairs:"Stairs",court:"Courtyard",lobby:"Lobby",you:"You are here",hint:"Tap a room on the map or pick it from the list.",ar:"You have arrived!"},
+uz:{t:"Universitet yo’lboshchisi",st:"Istalgan xonani soniyalarda toping",s:"Xona yoki joyni qidiring…",pk:"Qayerga bormoqchisiz?",bA:"A bino",bB:"B bino",fl:"1-qavat",sh:"Yo’nalish",s1:"Asosiy kirish orqali kiring ({b}).",s2:"To’g’ri markaziy qismga yuring.",s3:"{t} buriling va yo’lak bo’ylab yuring.",s4:"{n} — {s} tomonda, {k}-eshik.",tL:"Chapga",tR:"O’ngga",sL:"chap",sR:"o’ng",none:"Hech narsa topilmadi",start:"Jonli yo’lboshchini yoqish",stop:"To’xtatish",lh:"Asosiy kirishda turib Boshlash tugmasini bosing. GPS xona ichida noaniq bo’lsa, ◀ ▶ bilan joyingizni to’g’rilang.",den:"Joylashuvga ruxsat berilmadi.",left:"qoldi",y1:"B binosining asosiy kirishidan boshlang va hovliga chiqing.",y2:"Hovlidan o’ting (taxminan {m} m) va A binoga boring.",ea:"A bino kirishi",sch:"Sxema, masshtabsiz",yd:"Ko’cha bo’ylab",room:"{id} xona",hall:"Aktlar zali",read:"O’quv zali",office:"Ofis",stairs:"Zinapoya",court:"Hovli",lobby:"Vestibyul",you:"Siz shu yerdasiz",hint:"Xaritadagi xonani bosing yoki ro’yxatdan tanlang.",ar:"Siz yetib keldingiz!"},
+ru:{t:"Навигатор по университету",st:"Найдите любую аудиторию за секунды",s:"Поиск аудитории или места…",pk:"Куда вам нужно?",bA:"Корпус A",bB:"Корпус B",fl:"1 этаж",sh:"Маршрут",s1:"Войдите через главный вход ({b}).",s2:"Идите прямо в центральную часть.",s3:"Поверните {t} и идите по коридору.",s4:"{n} — дверь №{k} {s}.",tL:"налево",tR:"направо",sL:"слева",sR:"справа",none:"Ничего не найдено",start:"Включить живую навигацию",stop:"Стоп",lh:"Встаньте у главного входа и нажмите «Включить». Если GPS в помещении неточен, поправьте позицию кнопками ◀ ▶.",den:"Доступ к геолокации запрещён.",left:"осталось",y1:"Начните у главного входа корпуса B и выйдите во двор.",y2:"Пересеките двор (около {m} м) к корпусу A.",ea:"Вход в корпус A",sch:"Схема, не в масштабе",yd:"Улица",room:"Ауд. {id}",hall:"Актовый зал",read:"Читальный зал",office:"Офис",stairs:"Лестница",court:"Внутренний двор",lobby:"Холл",you:"Вы здесь",hint:"Нажмите на аудиторию на карте или выберите из списка.",ar:"Вы пришли!"}};
+// EDIT HERE: [id,nameKey,x,y,w,h,doorX,doorY,corridorType,corridorPos,turn,side,doorNumber]
+const R=[
+["A-HALL","hall",20,30,300,185,200,215,"h",235,"L","R",2],["A-READ","read",20,255,290,145,250,255,"h",235,"L","L",1],["A-OFF","office",330,120,190,95,400,215,"h",235,"L","R",1],
+["A-101","room",560,150,105,105,612,255,"h",275,"R","L",1],["A-102","room",670,150,105,105,722,255,"h",275,"R","L",2],["A-103","room",780,150,105,105,832,255,"h",275,"R","L",3],["A-104","room",890,150,110,105,945,255,"h",275,"R","L",4],
+["A-105","room",560,295,100,105,610,295,"h",275,"R","R",1],["A-ST","stairs",665,295,50,105,690,295,"h",275,"R","R",2],["A-106","room",720,295,55,105,747,295,"h",275,"R","R",3],["A-107","room",780,295,105,105,832,295,"h",275,"R","R",4],["A-108","room",890,295,110,105,945,295,"h",275,"R","R",5],
+["B-101","room",80,25,120,100,200,75,"v",220,"L","L",4],["B-102","room",80,130,120,100,200,180,"v",220,"L","L",3],["B-103","room",80,235,120,100,200,285,"v",220,"L","L",2],["B-104","room",80,340,120,95,200,385,"v",220,"L","L",1],["B-105","room",80,445,120,100,200,495,"v",220,"L","R",1],
+["B-S1","stairs",330,340,45,50,352,390,"h",415,"L","R",1],["B-S2","stairs",600,340,45,50,622,390,"h",415,"R","L",1],
+["B-201","room",730,40,110,75,730,90,"v",710,"R","R",4],["B-202","room",730,150,110,100,730,200,"v",710,"R","R",3],["B-203","room",730,255,110,100,730,305,"v",710,"R","R",2],["B-204","room",730,360,110,80,730,400,"v",710,"R","R",1],["B-205","room",730,445,110,100,730,495,"v",710,"R","L",1]];
+const BL={A:{vb:"0 0 1000 440",E:[440,415],ar:[[320,215,230,200,"lobby"],[20,215,300,40],[550,255,450,40]]},
+B:{vb:"0 0 1000 560",E:[460,450],ar:[[240,340,450,110,"lobby"],[200,25,40,425],[690,25,40,425],[240,25,450,300,"court"]]}};
+let L=(()=>{try{const s=localStorage.getItem("lg");if(I[s])return s}catch(e){}const n=(navigator.language||"en").slice(0,2);return I[n]?n:"en"})(),sel=null,bd="B";
+const $=i=>document.getElementById(i),T=k=>I[L][k];
+const nm=r=>r[1]=="room"?T("room").replace("{id}",r[0]):T(r[1]);
+const bn=b=>T("b"+b);
+function pts(r){const E=BL[r[0][0]].E,[,,,,,,dx,dy,k,c]=r;const v=k=="h"?[[E[0],c],[dx,c]]:[[E[0],415],[c,415],[c,dy]];if(k=="v")v.push([dx,dy]);else v.push([dx,dy]);return[E,...v]}
+function map(){const b=BL[bd];let vb=b.vb;if(innerWidth<860&&sel&&sel[0]==bd){const q=R.find(x=>x[0]==sel),P=[...rp(),[q[2],q[3]],[q[2]+q[4],q[3]+q[5]]],xs=P.map(z=>z[0]),ys=P.map(z=>z[1]),x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70,w=Math.max(x1-x0,480),h=Math.max(y1-y0,300);vb=[(x0+x1-w)/2,(y0+y1-h)/2,w,h].map(Math.round).join(" ")}let s=`<svg viewBox="${vb}" role="img">`;
+b.ar.forEach(a=>{s+=`<rect class="cor" x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}"/>`;if(a[4])s+=`<text class="mt" x="${a[0]+a[2]/2}" y="${a[1]+a[3]/2+6}">${T(a[4])}</text>`});
+R.filter(r=>r[0][0]==bd).forEach(r=>{s+=`<g data-id="${r[0]}" style="cursor:pointer"><rect class="rm${sel==r[0]?" on":""}" x="${r[2]}" y="${r[3]}" width="${r[4]}" height="${r[5]}" rx="6"/><text class="lb" x="${r[2]+r[4]/2}" y="${r[3]+r[5]/2+7}">${r[1]=="room"?r[0].slice(2):r[1]=="stairs"?"⇅":T(r[1])}</text></g>`});
+if(sel&&sel[0]==bd){const r=R.find(x=>x[0]==sel),p=pts(r),c=[r[2]+r[4]/2,r[3]+r[5]/2];s+=`<polyline class="rt" points="${[...p,c].map(q=>q.join(",")).join(" ")}"/><circle class="pr" cx="${c[0]}" cy="${c[1]}" r="13" fill="var(--rt)" opacity=".5"/><circle cx="${c[0]}" cy="${c[1]}" r="13" fill="var(--rt)"/><circle r="9" fill="#fff" stroke="var(--rt)" stroke-width="4"><animateMotion dur="3.5s" repeatCount="indefinite" path="${"M"+[...p,c].map(q=>q.join(",")).join("L")}"/></circle>`}
+const E=b.E;s+=`<circle class="pl" cx="${E[0]}" cy="${E[1]}" r="13" fill="var(--ok)" opacity=".5"/><circle cx="${E[0]}" cy="${E[1]}" r="13" fill="var(--ok)" stroke="#fff" stroke-width="3"/><text class="mt" x="${E[0]}" y="${E[1]+(bd=="A"?-22:30)}" style="fill:var(--ok);font-weight:700">${T(bd=="A"?"ea":"you")}</text></svg>`;
+if(sel&&sel[0]==bd)s=s.slice(0,-6)+'<g id="me" style="display:none"><circle class="pl" r="13" fill="#2563eb" opacity=".5"/><circle r="11" fill="#2563eb" stroke="#fff" stroke-width="4"/></g></svg>';$("map").innerHTML=s;$("map").querySelectorAll("g[data-id]").forEach(g=>g.onclick=()=>pick(g.dataset.id))}
+function steps(){const box=$("route");if(!sel){box.hidden=true;return}const r=R.find(x=>x[0]==sel),b=r[0][0];box.hidden=false;
+const pre=b=="A"?[T("y1"),T("y2").replace("{m}",YM)]:[];$("yard").hidden=b!="A";if(b=="A")$("yard").innerHTML=ysvg();const L1=[...pre,T("s1").replace("{b}",bn(b)),T("s2"),T("s3").replace("{t}",T("t"+r[10])),T("s4").replace("{n}",nm(r)).replace("{k}",r[12]).replace("{s}",T("s"+r[11])),"✅ "+T("ar")];
+$("steps").innerHTML=L1.map(x=>`<li><span>${x}</span></li>`).join("")}
+function list(){const q=$("q").value.trim().toLowerCase();let h="";
+R.filter(r=>(nm(r)+" "+r[0]).toLowerCase().includes(q)).forEach(r=>h+=`<button class="item${sel==r[0]?" on":""}" data-id="${r[0]}"><span>${nm(r)}</span><small>${bn(r[0][0])}</small></button>`);
+$("list").innerHTML=h||`<p class="hint">${T("none")}</p>`;$("list").querySelectorAll(".item").forEach(b=>b.onclick=()=>pick(b.dataset.id,true))}
+function tabs(){$("tabs").innerHTML=["A","B"].map(b=>`<button class="${b==bd?"on":""}" data-b="${b}">${bn(b)} · ${T("fl")}</button>`).join("");$("tabs").querySelectorAll("button").forEach(x=>x.onclick=()=>{bd=x.dataset.b;draw()})}
+function pick(id,sc){sel=id;bd=id[0];prog=0;last=null;draw();if(QR&&!live)startLive();if(sc&&innerWidth<860)$("tabs").scrollIntoView({behavior:"smooth"})}
+function draw(){document.documentElement.lang=L;document.title=T("t");$("t").textContent=T("t");$("st").textContent=T("st");$("pk").textContent=T("pk");$("sh").textContent=T("sh");$("q").placeholder=T("s");$("hint").textContent=T("hint");
+$("lang").innerHTML=Object.keys(I).map(k=>`<button class="${k==L?"on":""}" data-l="${k}">${k.toUpperCase()}</button>`).join("");
+$("lang").querySelectorAll("button").forEach(x=>x.onclick=()=>{L=x.dataset.l;try{localStorage.setItem("lg",L)}catch(e){}draw()});
+tabs();map();list();steps();upd()}
+const M=0.07,YM=60,YD=YM/M,YP=[[305,134],[305,162],[85,162],[85,124]];const ofs=r=>r[0][0]=="A"?YD:0;
+const vs=()=>{const f=ofs(R.find(x=>x[0]==sel)),a=lens(rp()).map(v=>v+f);return f?[0,...a]:a};
+const ysvg=()=>`<svg viewBox="0 0 400 190"><rect x="230" y="30" width="150" height="104" rx="10" class="rm" style="cursor:default"/><text class="lb" x="305" y="88">B</text><rect x="20" y="40" width="130" height="84" rx="10" class="rm on" style="cursor:default"/><text class="lb" x="85" y="88">A</text><polyline class="rt" style="stroke-width:4" points="${YP.map(q=>q.join(",")).join(" ")}"/><circle cx="305" cy="134" r="8" fill="var(--ok)"/><g id="yd" style="display:none"><circle r="9" fill="#2563eb" stroke="#fff" stroke-width="3"/></g><text class="mt" x="195" y="150" style="font-size:14px">${T("yd")} · ~${YM} m</text><text class="mt" x="200" y="184" style="font-size:13px">${T("sch")}</text></svg>`;
+let live=false,prog=0,last=null,wid=null,arrived=false,wl=null;
+const rp=()=>{const r=R.find(x=>x[0]==sel);return[...pts(r),[r[2]+r[4]/2,r[3]+r[5]/2]]};
+function lens(P){let t=0;const a=[0];for(let i=1;i<P.length;i++){t+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);a.push(t)}return a}
+function at(P,d){const a=lens(P),tot=a[a.length-1];d=Math.max(0,Math.min(d,tot));let i=1;while(i<a.length-1&&a[i]<d)i++;const f=(d-a[i-1])/((a[i]-a[i-1])||1);return{x:P[i-1][0]+(P[i][0]-P[i-1][0])*f,y:P[i-1][1]+(P[i][1]-P[i-1][1])*f,seg:i-1,tot}}
+function upd(){if(!sel)return;const P=rp(),r=R.find(x=>x[0]==sel),h=r[8]=="h";const fo=ofs(r),yo=fo?2:0;let o=at(P,Math.max(prog-fo,0));prog=Math.min(Math.max(prog,0),fo+o.tot);o=at(P,Math.max(prog-fo,0));
+$("bl").textContent=live?"■ "+T("stop"):"📍 "+T("start");const me=$("me");if(me){me.setAttribute("transform","translate("+o.x+" "+o.y+")");me.style.display=(live||prog>0)&&prog>=fo?"":"none"}
+const rm=fo+o.tot-prog,arr=prog>0&&rm<40,st=arr?yo+5:prog<=0?1:prog<fo?2:yo+(prog==fo?1:(h?[2,3,4,4]:[2,3,3,4,4])[Math.min(o.seg,h?3:4)]);const yp=$("yd");if(yp&&fo){const a=at(YP,Math.min(prog/fo,1)*lens(YP).slice(-1)[0]);yp.setAttribute("transform","translate("+a.x+" "+a.y+")");yp.style.display=live||prog>0?"":"none"}
+[...$("steps").children].forEach((li,i)=>{li.classList.toggle("cur",i+1==st);li.classList.toggle("done",i+1<st)});
+$("rem").textContent=prog>0?(arr?"✅ "+T("ar"):"≈ "+Math.round(rm*M)+" m "+T("left")):T("lh");
+const hd=$("hud"),li=$("steps").children[st-1];hd.className=(live||prog>0)?"on":"";hd.innerHTML="<b></b><span></span>";hd.firstChild.textContent=li?li.textContent:"";hd.lastChild.textContent=prog>0?$("rem").textContent:"";
+if(arr&&!arrived){arrived=true;navigator.vibrate&&navigator.vibrate([150,80,150])}if(!arr)arrived=false}
+function stopLive(){if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;live=false;try{wl&&wl.release()}catch(e){}wl=null;upd()}
+function startLive(){if(!navigator.geolocation){$("rem").textContent=T("den");return}live=true;last=null;prog=0;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>wl=l).catch(()=>{})}catch(e){}
+wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!last){last={la:c.latitude,lo:c.longitude};upd();return}
+const d=Math.hypot((c.latitude-last.la)*110540,(c.longitude-last.lo)*111320*Math.cos(c.latitude*Math.PI/180));
+if(d>Math.max(2.5,c.accuracy*0.4)){prog+=d/M;last={la:c.latitude,lo:c.longitude};upd()}},()=>{stopLive();$("rem").textContent=T("den")},{enableHighAccuracy:true,maximumAge:1000});upd()}
+$("bl").onclick=()=>live?stopLive():startLive();
+$("bn").onclick=()=>{if(!sel)return;const a=vs();prog=a.find(v=>v>prog+1)??a[a.length-1];upd()};
+$("bp").onclick=()=>{if(!sel)return;const a=vs();prog=[...a].reverse().find(v=>v<prog-1)??0;upd()};
+const QR=location.hash=="#entrance";
+let th=(()=>{try{return localStorage.getItem("th")||"auto"}catch(e){return"auto"}})();
+function applyTh(){const d=document.documentElement;th=="auto"?d.removeAttribute("data-theme"):d.setAttribute("data-theme",th);$("th").textContent={auto:"🌓",light:"☀️",dark:"🌙"}[th]}
+$("th").onclick=()=>{th={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem("th",th)}catch(e){}applyTh()};applyTh();
+$("fab").onclick=()=>{scrollTo({top:0,behavior:"smooth"});$("q").focus({preventScroll:true})};let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(sel){map();upd()}},150)});
+$("q").oninput=list;draw();
+</script>
+</body>
+</html>
